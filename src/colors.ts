@@ -1,6 +1,6 @@
 import type { ParsedLine } from './parser';
 
-/** Colori del comando "pattern", dalla tabella della wiki. */
+/** Colors of the "pattern" command, from the wiki's color key. */
 const PATTERN_COLORS: Record<string, string> = {
 	'0': '#ffffff', '1': '#e40303', '2': '#ff8c00', '3': '#ffed00', '4': '#008026',
 	'5': '#24408e', '6': '#732982', '7': '#ff218c', '8': '#b55690', '9': '#5049cc',
@@ -13,18 +13,18 @@ const PATTERN_COLORS: Record<string, string> = {
 };
 
 /**
- * Colore della lettera numero `index` su `total`.
- * Restituisce null se il colore riguarda la riga intera (red, glow1...).
+ * Color of letter number `index` out of `total`.
+ * Returns null if the color applies to the whole line (red, glow1...).
  */
 export function letterColor(line: ParsedLine, index: number, total: number): string | null {
 	const { color } = line;
 	if (color === 'rainbow') {
-		// Dal rosso (0) al viola (300), senza tornare al rosso
+		// From red (0) to purple (300), without wrapping back to red
 		const hue = total > 1 ? (index / (total - 1)) * 300 : 0;
 		return `hsl(${Math.round(hue)}, 100%, 50%)`;
 	}
 	if (color?.startsWith('pattern')) {
-		// Divide la riga in tante fasce quanti sono i colori scelti
+		// Splits the line into as many bands as there are colors
 		const keys = color.slice('pattern'.length);
 		const key = keys.charAt(Math.floor((index * keys.length) / total));
 		return PATTERN_COLORS[key] ?? null;

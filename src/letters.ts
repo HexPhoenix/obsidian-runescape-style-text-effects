@@ -1,23 +1,23 @@
 import { letterColor } from './colors';
 import type { ParsedLine } from './parser';
 
-// Un carattere come lo vede chi legge: tiene unite emoji composte e accenti
+// A character as the reader sees it: keeps composed emoji and accents together
 const LETTER = /\p{RI}{2}|.(?:\p{M}|\p{Emoji_Modifier}|\u20E3|\u200D.)*/gsu;
 
-// Parti da non spezzare: formule, note incorporate, immagini vettoriali
+// Parts that must not be split: math, embedded notes, vector images
 const SKIP = '.math, mjx-container, .internal-embed, svg';
 
-/** Divide un testo in lettere. */
+/** Splits a text into letters. */
 export function lettersOf(text: string): string[] {
 	return text.match(LETTER) ?? [];
 }
 
-/** Vero se il colore cambia da una lettera all'altra. */
+/** True if the color changes from one letter to the next. */
 export function hasLetterColors(line: ParsedLine): boolean {
 	return line.color === 'rainbow' || !!line.color?.startsWith('pattern');
 }
 
-/** Vero se colore o effetto lavorano su ogni singola lettera. */
+/** True if the color or the effect works on individual letters. */
 export function needsLetters(line: ParsedLine): boolean {
 	return (
 		hasLetterColors(line) ||
@@ -27,7 +27,7 @@ export function needsLetters(line: ParsedLine): boolean {
 	);
 }
 
-/** Racchiude ogni lettera in uno <span> con il suo indice e, se serve, il colore. */
+/** Wraps each letter in a <span> with its index and, if needed, its color. */
 export function splitLetters(root: HTMLElement, line: ParsedLine): void {
 	const doc = root.ownerDocument;
 	const pieces: { node: Text; letters: string[] }[] = [];
@@ -40,7 +40,7 @@ export function splitLetters(root: HTMLElement, line: ParsedLine): void {
 		const fragment = doc.createDocumentFragment();
 		for (const letter of letters) {
 			if (letter.trim() === '') {
-				// Gli spazi restano testo normale: la riga va a capo come sempre
+				// Spaces stay plain text, so the line wraps as usual
 				fragment.appendChild(doc.createTextNode(letter));
 			} else {
 				const span = doc.createElement('span');

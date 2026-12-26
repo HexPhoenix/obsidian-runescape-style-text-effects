@@ -4,8 +4,8 @@ import type { ParsedLine } from './parser';
 import type { Scope } from './settings';
 
 /**
- * Modalità Lettura: cerca le righe con prefisso nei paragrafi.
- * Codice, proprietà YAML e tabelle non sono <p>, quindi restano esclusi.
+ * Reading view: looks for prefixed lines inside paragraphs.
+ * Code, YAML properties and tables are not <p> elements, so they are left out.
  */
 export function processReadingView(el: HTMLElement, scope: Scope): void {
 	el.querySelectorAll('p').forEach((p) => {
@@ -18,7 +18,7 @@ export function processReadingView(el: HTMLElement, scope: Scope): void {
 				current = { parsed, nodes };
 				blocks.push(current);
 			} else if (current && scope === 'paragraph') {
-				// La riga continua il blocco aperto da un prefisso precedente
+				// This line continues the block opened by an earlier prefix
 				if (br) current.nodes.push(br);
 				current.nodes.push(...nodes);
 			}
@@ -27,7 +27,7 @@ export function processReadingView(el: HTMLElement, scope: Scope): void {
 	});
 }
 
-/** Un <p> può contenere più righe: `br` è l'interruzione che precede la riga. */
+/** A <p> can hold several lines: `br` is the line break before the line. */
 function splitLines(p: HTMLElement): { nodes: Node[]; br: Node | null }[] {
 	const lines: { nodes: Node[]; br: Node | null }[] = [];
 	let line: { nodes: Node[]; br: Node | null } = { nodes: [], br: null };
@@ -56,8 +56,8 @@ function styleBlock(nodes: Node[], parsed: ParsedLine): void {
 	const first = nodes[0];
 	if (!first?.parentNode || !first.ownerDocument) return;
 
-	// Toglie il prefisso e sposta i nodi in uno <span>:
-	// così grassetti e link interni restano intatti
+	// Removes the prefix and moves the nodes into a <span>,
+	// so that inner bold text and links stay intact
 	const span = first.ownerDocument.createElement('span');
 	span.classList.add(...classesFor(parsed));
 	first.parentNode.insertBefore(span, first);
@@ -65,7 +65,7 @@ function styleBlock(nodes: Node[], parsed: ParsedLine): void {
 
 	let target = span;
 	if (parsed.effect === 'scroll') {
-		// La riga ritaglia, il contenuto scorre al suo interno
+		// The line clips, and its content scrolls inside it
 		target = first.ownerDocument.createElement('span');
 		target.classList.add('osrs-track');
 		span.appendChild(target);

@@ -1,20 +1,20 @@
-/** Carattere che apre una riga con effetti: |red:wave:Testo */
+/** Character that starts a line with effects: |red:wave:Text */
 export const MARKER = '|';
 
 const COLOR = 'yellow|red|green|cyan|purple|white|flash[1-3]|glow[1-3]|rainbow|pattern[0-9a-z]{1,8}';
 const EFFECT = 'wave2?|shake|slide|scroll';
 
-// marcatore, colore facoltativo, effetto facoltativo, spazi, poi del testo
+// marker, optional color, optional effect, spaces, then some text
 const PREFIX = new RegExp(`^\\s*\\${MARKER}(?:(${COLOR}):)?(?:(${EFFECT}):)?[ \\t]*(?=\\S)`);
 
 export interface ParsedLine {
 	color: string | null;
 	effect: string | null;
-	/** Quanti caratteri occupa il prefisso, da nascondere */
+	/** Length of the prefix, in characters, so it can be hidden */
 	prefixLength: number;
 }
 
-/** Restituisce null se la riga non usa la nostra sintassi. */
+/** Returns null if the line does not use our syntax. */
 export function parseLine(text: string): ParsedLine | null {
 	const match = PREFIX.exec(text);
 	if (!match) return null;
@@ -26,11 +26,11 @@ export function parseLine(text: string): ParsedLine | null {
 	return { color, effect, prefixLength: match[0].length };
 }
 
-/** Classi CSS corrispondenti a una riga riconosciuta. */
+/** CSS classes for a parsed line. */
 export function classesFor(line: ParsedLine): string[] {
 	const classes = ['osrs-text'];
 	if (line.color) {
-		// "patternq3q3" usa una classe unica: i colori arriveranno dal codice
+		// "patternq3q3" uses one shared class: its colors are set in code
 		classes.push(line.color.startsWith('pattern') ? 'osrs-pattern' : `osrs-${line.color}`);
 	}
 	if (line.effect) classes.push(`osrs-${line.effect}`);

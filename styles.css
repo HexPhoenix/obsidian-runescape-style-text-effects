@@ -1,0 +1,122 @@
+/* ---------- Solid colors ---------- */
+.osrs-yellow { --osrs-color: #ffff00; }
+.osrs-red    { --osrs-color: #ff0000; }
+.osrs-green  { --osrs-color: #00ff00; }
+.osrs-cyan   { --osrs-color: #00ffff; }
+.osrs-purple { --osrs-color: #ff00ff; }
+.osrs-white  { --osrs-color: #ffffff; }
+
+/* Color shown when animations are off */
+.osrs-flash1, .osrs-glow1, .osrs-glow2 { --osrs-color: #ff0000; }
+.osrs-flash2 { --osrs-color: #00ffff; }
+.osrs-flash3 { --osrs-color: #80ff80; }
+.osrs-glow3  { --osrs-color: #ffffff; }
+
+.osrs-yellow, .osrs-red, .osrs-green, .osrs-cyan, .osrs-purple, .osrs-white,
+.osrs-flash1, .osrs-flash2, .osrs-flash3,
+.osrs-glow1, .osrs-glow2, .osrs-glow3,
+.osrs-rainbow .osrs-letter, .osrs-pattern .osrs-letter {
+	color: var(--osrs-color);
+	/* The black shadow keeps light colors readable on light themes too */
+	text-shadow: 1px 1px 0 #000;
+}
+
+/* ---------- Animated colors ---------- */
+/* Color and motion can run together: each one fills its own slot in the list */
+.osrs-text { animation: var(--osrs-color-anim, none), var(--osrs-move-anim, none); }
+
+.osrs-flash1 { --osrs-color-anim: osrs-flash1 0.8s step-end infinite; }
+.osrs-flash2 { --osrs-color-anim: osrs-flash2 0.8s step-end infinite; }
+.osrs-flash3 { --osrs-color-anim: osrs-flash3 0.8s step-end infinite; }
+
+@keyframes osrs-flash1 { 0% { color: #ff0000; } 50% { color: #ffff00; } }
+@keyframes osrs-flash2 { 0% { color: #00ffff; } 50% { color: #0000ff; } }
+@keyframes osrs-flash3 { 0% { color: #80ff80; } 50% { color: #00b000; } }
+
+/* "alternate" fades back the other way, without color jumps */
+.osrs-glow1 { --osrs-color-anim: osrs-glow1 3s linear infinite alternate; }
+.osrs-glow2 { --osrs-color-anim: osrs-glow2 3s linear infinite alternate; }
+.osrs-glow3 { --osrs-color-anim: osrs-glow3 3s linear infinite alternate; }
+
+@keyframes osrs-glow1 {
+	0% { color: #ff0000; } 25% { color: #ff8000; } 50% { color: #ffff00; }
+	75% { color: #00ff00; } 100% { color: #00ffff; }
+}
+@keyframes osrs-glow2 {
+	0% { color: #ff0000; } 33% { color: #ff00ff; }
+	66% { color: #0000ff; } 100% { color: #800000; }
+}
+@keyframes osrs-glow3 {
+	0% { color: #ffffff; } 33% { color: #00ff00; }
+	66% { color: #ffffff; } 100% { color: #00ffff; }
+}
+
+/* ---------- Per-letter motion ---------- */
+/* --osrs-i is the letter's position: it offsets each letter's animation */
+.osrs-letter { position: relative; }
+
+.osrs-wave .osrs-letter {
+	animation: osrs-wave 0.6s ease-in-out infinite alternate;
+	animation-delay: calc(var(--osrs-i) * -0.1s);
+}
+.osrs-wave2 .osrs-letter {
+	animation: osrs-wave2 0.6s ease-in-out infinite alternate;
+	animation-delay: calc(var(--osrs-i) * -0.1s);
+}
+.osrs-shake .osrs-letter {
+	animation: osrs-shake 0.5s step-end infinite;
+	animation-delay: calc(var(--osrs-i) * -0.37s);
+}
+
+@keyframes osrs-wave  { from { top: -0.2em; } to { top: 0.2em; } }
+@keyframes osrs-wave2 { from { top: -0.2em; left: -0.1em; } to { top: 0.2em; left: 0.1em; } }
+@keyframes osrs-shake {
+	0%  { top: -0.12em; } 20% { top: 0.1em; } 40% { top: -0.04em; }
+	60% { top: 0.14em; }  80% { top: -0.08em; }
+}
+
+/* ---------- Whole-line motion ---------- */
+/* In Reading view the line is a <span>: this makes it take the full width */
+span.osrs-slide, span.osrs-scroll {
+	display: inline-block;
+	width: 100%;
+	vertical-align: bottom;
+}
+
+/* The clipping moves opposite to the text, so the visible window stays in place */
+.osrs-slide { --osrs-move-anim: osrs-slide 5s ease-in-out infinite; }
+@keyframes osrs-slide {
+	0%       { transform: translateY(-100%); clip-path: inset(100% 0 -100% 0); }
+	15%, 85% { transform: translateY(0);     clip-path: inset(0 0 0 0); }
+	100%     { transform: translateY(100%);  clip-path: inset(-100% 0 100% 0); }
+}
+
+/* One position per line, shared by all its parts (including bold text) */
+@property --osrs-x {
+	syntax: '<percentage>';
+	inherits: true;
+	initial-value: 0%;
+}
+.osrs-scroll { overflow: hidden; --osrs-move-anim: osrs-scroll 8s linear infinite; }
+.osrs-track { position: relative; left: var(--osrs-x); }
+@keyframes osrs-scroll { from { --osrs-x: 100%; } to { --osrs-x: -100%; } }
+
+/* ---------- When not to animate ---------- */
+/* "Always off" setting */
+.osrs-motion-never .osrs-text, .osrs-motion-never .osrs-letter { animation: none !important; }
+/* "Follow system" setting */
+@media (prefers-reduced-motion: reduce) {
+	.osrs-motion-system .osrs-text, .osrs-motion-system .osrs-letter { animation: none !important; }
+}
+
+/* Live Preview: the line that holds the cursor */
+.osrs-still, .osrs-still .osrs-letter { animation: none !important; }
+
+/* Printing and PDF export */
+@media print {
+	.osrs-text, .osrs-letter { animation: none !important; }
+}
+
+/* ---------- Live Preview ---------- */
+/* Prefix shown while the line is being edited */
+.osrs-prefix { color: var(--text-faint); text-shadow: none; }

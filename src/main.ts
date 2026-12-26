@@ -8,7 +8,7 @@ import type { EffectSettings } from './settings';
 export default class ChatEffectsPlugin extends Plugin {
 	settings: EffectSettings = DEFAULT_SETTINGS;
 
-	/** Obsidian rilegge questo array a ogni updateOptions() */
+	/** Obsidian reads this array again on every updateOptions() */
 	private editorExtensions: Extension[] = [];
 
 	async onload() {
@@ -28,7 +28,7 @@ export default class ChatEffectsPlugin extends Plugin {
 		this.bodies().forEach((body) => body.classList.remove('osrs-motion-system', 'osrs-motion-never'));
 	}
 
-	/** Salva e aggiorna subito le note aperte. */
+	/** Saves, then refreshes the open notes right away. */
 	async saveSettings() {
 		await this.saveData(this.settings);
 		this.applyMotion();
@@ -40,7 +40,7 @@ export default class ChatEffectsPlugin extends Plugin {
 		});
 	}
 
-	/** Le animazioni si spengono dal CSS, con una classe sul <body>. */
+	/** Animations are turned off in CSS, through a class on <body>. */
 	private applyMotion() {
 		const { motion } = this.settings;
 		this.bodies().forEach((body) => {
@@ -49,7 +49,7 @@ export default class ChatEffectsPlugin extends Plugin {
 		});
 	}
 
-	/** Finestra principale più eventuali finestre staccate. */
+	/** Main window plus any pop-out windows. */
 	private bodies(): Set<HTMLElement> {
 		const bodies = new Set([document.body]);
 		this.app.workspace.iterateAllLeaves((leaf) => {

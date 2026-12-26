@@ -9,29 +9,29 @@ import { classesFor, parseLine } from './parser';
 import type { ParsedLine } from './parser';
 import type { Scope } from './settings';
 
-// Nomi che Obsidian dà alle zone in cui la sintassi non deve valere
+// Names Obsidian gives to the areas where the syntax must not apply
 const EXCLUDED = /codeblock|frontmatter|header|math|comment/i;
 
-// Simboli Markdown che Obsidian nasconde: non contano come lettere
+// Markdown symbols that Obsidian hides: they do not count as letters
 const HIDDEN = /formatting|string_url|link-has-alias|link-alias-pipe/;
 
-// Riga che separa intestazione e corpo di una tabella: | --- | --- |
+// Line between the header and the body of a table: | --- | --- |
 const TABLE_DIVIDER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 const hidePrefix = Decoration.replace({});
-// Righe che aprono un altro blocco e quindi chiudono il paragrafo
+// Lines that open another block and therefore end the paragraph
 const BLOCK_START = /^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|```|~~~|\$\$|([-*_]\s*){3,}$)/;
 
 const showPrefix = Decoration.mark({ class: 'osrs-prefix' });
 const track = Decoration.mark({ class: 'osrs-track' });
 
-/** Righe a cui si applica un prefisso: una sola, o tutto il paragrafo. */
+/** Lines a prefix applies to: just one, or the whole paragraph. */
 interface Block {
 	parsed: ParsedLine;
 	lines: Line[];
 }
 
-/** Live Preview: disegna gli effetti sopra il testo, senza modificare la nota. */
+/** Live Preview: draws the effects over the text, without changing the note. */
 export function createLiveExtension(scope: Scope): Extension {
 	return ViewPlugin.fromClass(
 		class {
@@ -67,9 +67,9 @@ function build(view: EditorView, scope: Scope): DecorationSet {
 	if (!isLivePreview(state)) return Decoration.none;
 
 	const ranges: Range<Decoration>[] = [];
-	let done = -1; // fine dell'ultima riga già esaminata
+	let done = -1; // end of the last line already checked
 
-	// Parte solo dalle righe visibili: la lunghezza della nota non conta
+	// Starts from visible lines only, so the length of the note does not matter
 	for (const { from, to } of view.visibleRanges) {
 		for (let pos = Math.max(from, done + 1); pos <= to; ) {
 			const line = state.doc.lineAt(pos);
@@ -82,7 +82,7 @@ function build(view: EditorView, scope: Scope): DecorationSet {
 	return Decoration.set(ranges, true);
 }
 
-/** Il prefisso della riga, se è valido e fuori dalle zone escluse. */
+/** The line's prefix, if it is valid and outside the excluded areas. */
 function prefixOf(state: EditorState, line: Line): ParsedLine | null {
 	const parsed = parseLine(line.text);
 	return parsed && !isExcluded(state, line, parsed) ? parsed : null;
@@ -93,7 +93,7 @@ function findBlock(state: EditorState, line: Line, scope: Scope): Block | null {
 	let parsed = prefixOf(state, line);
 	if (scope === 'line') return parsed && { parsed, lines: [line] };
 
-	// Risale fino al prefisso che governa il paragrafo
+	// Goes up to the prefix that governs the paragraph
 	let first = line;
 	while (!parsed) {
 		if (!continues(first) || first.number === 1) return null;
@@ -101,7 +101,7 @@ function findBlock(state: EditorState, line: Line, scope: Scope): Block | null {
 		parsed = prefixOf(state, first);
 	}
 
-	// Scende fino alla fine del paragrafo o al prefisso successivo
+	// Goes down to the end of the paragraph or to the next prefix
 	const lines = [first];
 	for (let n = first.number + 1; n <= doc.lines; n++) {
 		const next = doc.line(n);
@@ -111,7 +111,7 @@ function findBlock(state: EditorState, line: Line, scope: Scope): Block | null {
 	return { parsed, lines };
 }
 
-/** Vero se la riga può proseguire il paragrafo precedente. */
+/** True if the line can continue the previous paragraph. */
 function continues(line: Line): boolean {
 	return line.text.trim() !== '' && !BLOCK_START.test(line.text);
 }
@@ -126,7 +126,7 @@ function decorate(
 	if (editing) classes.push('osrs-still');
 	const lineStyle = Decoration.line({ class: classes.join(' ') });
 
-	// Mentre si scrive il testo è fermo: servono solo i colori per lettera
+	// The text stays still while editing: only per-letter colors are needed
 	const split = editing ? hasLetterColors(parsed) : needsLetters(parsed);
 	const letters: { text: string; from: number }[] = [];
 
@@ -148,7 +148,7 @@ function decorate(
 		}
 	});
 
-	// I colori si distribuiscono su tutto il blocco
+	// Colors are spread across the whole block
 	letters.forEach(({ text, from }, index) => {
 		if (text.trim() === '') return;
 		const color = letterColor(parsed, index, letters.length);
@@ -159,7 +159,7 @@ function decorate(
 	});
 }
 
-/** Vero se il cursore, o una selezione, tocca il blocco nell'editor attivo. */
+/** True if the cursor, or a selection, touches the block in the active editor. */
 function hasCursor(view: EditorView, { lines }: Block): boolean {
 	const from = lines[0]?.from ?? 0;
 	const to = lines[lines.length - 1]?.to ?? from;
@@ -182,7 +182,7 @@ function hiddenRanges(state: EditorState, from: number, to: number): { from: num
 }
 
 function isExcluded(state: EditorState, line: Line, parsed: ParsedLine): boolean {
-	// Quattro spazi o un tab iniziale: per Markdown è un blocco di codice
+	// Four leading spaces or a tab: Markdown treats it as a code block
 	if (/^(\t| {4})/.test(line.text)) return true;
 
 	let excluded = false;
@@ -198,9 +198,9 @@ function isExcluded(state: EditorState, line: Line, parsed: ParsedLine): boolean
 
 function isInTable(state: EditorState, line: Line): boolean {
 	const { doc } = state;
-	// Intestazione: la riga di separazione è subito sotto
+	// Header: the divider is right below
 	if (line.number < doc.lines && TABLE_DIVIDER.test(doc.line(line.number + 1).text)) return true;
-	// Corpo: la riga di separazione è più in alto, senza righe vuote in mezzo
+	// Body: the divider is further up, with no blank lines in between
 	for (let n = line.number - 1; n >= 1; n--) {
 		const { text } = doc.line(n);
 		if (text.trim() === '') return false;
