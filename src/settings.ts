@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS: EffectSettings = {
 	scope: 'line',
 };
 
-/** Quello che la scheda si aspetta dal plugin. */
+/** What the settings tab expects from the plugin. */
 export interface SettingsHost extends Plugin {
 	settings: EffectSettings;
 	saveSettings(): Promise<void>;
@@ -29,13 +29,13 @@ export class EffectSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Animazioni')
-			.setDesc('Se spente, restano solo i colori.')
+			.setName('Animations')
+			.setDesc('When off, only the colors remain.')
 			.addDropdown((dropdown) =>
 				dropdown
-					.addOption('always', 'Sempre attive')
-					.addOption('system', 'Segui il sistema')
-					.addOption('never', 'Sempre spente')
+					.addOption('always', 'Always on')
+					.addOption('system', 'Follow system')
+					.addOption('never', 'Always off')
 					.setValue(host.settings.motion)
 					.onChange(async (value) => {
 						host.settings.motion = value as Motion;
@@ -44,12 +44,12 @@ export class EffectSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName('Estensione del prefisso')
-			.setDesc('Con "Paragrafo" il prefisso vale fino alla riga vuota o al prefisso successivo.')
+			.setName('Prefix scope')
+			.setDesc('Choose whether a prefix affects only its own line, or everything up to the next blank line or prefix.')
 			.addDropdown((dropdown) =>
 				dropdown
-					.addOption('line', 'Solo la riga')
-					.addOption('paragraph', 'Paragrafo')
+					.addOption('line', 'Single line')
+					.addOption('paragraph', 'Whole paragraph')
 					.setValue(host.settings.scope)
 					.onChange(async (value) => {
 						host.settings.scope = value as Scope;
